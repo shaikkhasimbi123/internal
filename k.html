@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Calendar</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #eef3ff;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 450px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0px 3px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    .calendar {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        margin: 20px 0;
+    }
+
+    .day {
+        padding: 12px;
+        text-align: center;
+        background: #f6f8ff;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid #ddd;
+    }
+
+    .day:hover {
+        background: #dfe8ff;
+    }
+
+    .selected {
+        background: #007bff !important;
+        color: white !important;
+        border-color: #0056b3;
+    }
+
+    .event-box {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e9f2ff;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .event-title {
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Event Calendar</h2>
+
+    <div id="calendar" class="calendar"></div>
+
+    <div id="eventBox" class="event-box">
+        <h3 id="eventDate"></h3>
+        <div id="eventList"></div>
+    </div>
+</div>
+
+<script>
+    // Predefined events
+    const events = [
+        { date: "2025-11-05", title: "Seminar", description: "Agriculture seminar workshop" },
+        { date: "2025-11-12", title: "Meeting", description: "Department meeting" },
+        { date: "2025-11-20", title: "Exam", description: "Mid-term exams begin" }
+    ];
+
+    const calendarDiv = document.getElementById("calendar");
+    const eventBox = document.getElementById("eventBox");
+    const eventDateText = document.getElementById("eventDate");
+    const eventList = document.getElementById("eventList");
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth(); // Current month
+
+    // Get days in month
+    function getMonthDays(year, month) {
+        const date = new Date(year, month, 1);
+        const days = [];
+
+        while (date.getMonth() === month) {
+            days.push(new Date(date));
+            date.setDate(date.getDate() + 1);
+        }
+        return days;
+    }
+
+    const days = getMonthDays(year, month);
+
+    // Render calendar days
+    function renderCalendar() {
+        calendarDiv.innerHTML = "";
+
+        days.map(d => {
+            const div = document.createElement("div");
+            div.className = "day";
+            div.textContent = d.getDate();
+
+            div.onclick = () => selectDate(d);
+
+            calendarDiv.appendChild(div);
+        });
+    }
+
+    // Handle date selection
+    function selectDate(dateObj) {
+        // Remove previous selection
+        document.querySelectorAll(".day").forEach(d => d.classList.remove("selected"));
+
+        // Highlight selected
+        const selectedIndex = days.indexOf(dateObj);
+        calendarDiv.children[selectedIndex].classList.add("selected");
+
+        const isoDate = dateObj.toISOString().slice(0, 10);
+        const dayEvents = events.filter(ev => ev.date === isoDate);
+
+        eventDateText.textContent = "Events on " + isoDate;
+        eventList.innerHTML = "";
+
+        if (dayEvents.length === 0) {
+            eventList.innerHTML = "<p>No events for this date.</p>";
+        } else {
+            dayEvents.map(ev => {
+                const p = document.createElement("p");
+                p.innerHTML = `<span class='event-title'>${ev.title}</span>: ${ev.description}`;
+                eventList.appendChild(p);
+            });
+        }
+
+        eventBox.style.display = "block";
+    }
+
+    // Initial render
+    renderCalendar();
+</script>
+
+</body>
+</html>
